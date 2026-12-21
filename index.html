@@ -163,6 +163,25 @@ main:has(.mg){max-width:none;padding:10px 20px 0}
 #lpTag{position:fixed;bottom:12px;left:12px;z-index:9999;background:#f5a524;color:#0f2944;font:700 12px system-ui;padding:5px 10px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 @media (max-width:1100px){.mg.lp4{grid-template-columns:1fr}.lp4 .coach{position:static;max-height:none}.lp4 .stage{max-height:none}.lp4 .chap button span{display:none}}
 </style>
+<style id="pv5">
+/* phone: compact top bar that scrolls away, solid bottom nav */
+@media (max-width:700px){
+ .bar{position:static;padding:8px 12px;gap:8px 10px}
+ .brand{font-size:16px;flex:1}.brand small{font-size:10px}
+ .bar .thm,.bar .lg,.bar .xp{order:2}
+ .lg select{padding:3px 6px}.xp #xpT{display:none}.ring{width:32px;height:32px;font-size:10px}
+ .nav{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none;margin:0 -4px}.nav::-webkit-scrollbar{display:none}
+ .nav a{white-space:nowrap;padding:5px 10px;font-size:13px}
+ main{padding:12px}
+ .lp4 .lpnav{background:var(--bg);border-top:1px solid var(--line);margin:0 -20px;padding:8px 20px calc(8px + env(safe-area-inset-bottom))}
+ .lp4 .lpnav .mid{display:none}.lp4 .lpnav .go{flex:1}
+ .lp4 .vmode{display:none}
+}
+/* quick quiz shown when the video ends */
+.lp4 .upnext #qz{background:var(--card);color:var(--ink);border-radius:12px;max-width:min(560px,90%);text-align:start;padding:12px 16px;max-height:70%;overflow:auto}
+.lp4 .upnext #qz .opt{margin:5px 0;padding:6px 10px}
+.lp4 .upnext .qh{font-size:13px;opacity:.85}
+</style>
 </head>
 <body>
 <header class="bar">
@@ -522,5 +541,19 @@ new MutationObserver(build).observe(document.getElementById("app"),{childList:tr
 <script>(function(){const b=document.getElementById("thm"),r=document.documentElement,mq=matchMedia("(prefers-color-scheme: dark)");
 const cur=()=>r.dataset.theme||(mq.matches?"dark":"light");
 const lab=()=>{const d=cur()==="dark",ar=r.lang==="ar"||document.body.dir==="rtl";b.textContent=d?"☀️":"🌙";b.title=d?(ar?"الوضع الفاتح":"Light mode"):(ar?"الوضع الداكن":"Dark mode")};
-b.onclick=()=>{const n=cur()==="dark"?"light":"dark";r.dataset.theme=n;localStorage.setItem("wa-theme",n);lab()};mq.addEventListener&&mq.addEventListener("change",lab);lab();})();</script></body>
+b.onclick=()=>{const n=cur()==="dark"?"light":"dark";r.dataset.theme=n;localStorage.setItem("wa-theme",n);lab()};mq.addEventListener&&mq.addEventListener("change",lab);lab();})();</script><script>/* quick quiz at the end of the video */(function(){
+const X=(en,ar)=>lang==="ar"?ar:en,small=()=>matchMedia("(max-width:700px)").matches;
+function hook(){const mg=document.querySelector("#app .mg.lp4");if(!mg||mg.dataset.qe)return;mg.dataset.qe=1;
+ const id=(location.hash.match(/^#m\/(\w+)/)||[])[1],v=mg.querySelector("video"),up=mg.querySelector(".upnext"),qz=document.getElementById("qz");if(!id||!v||!up||!qz)return;
+ const home=qz.parentNode,tabs=mg.querySelector(".lptabs");let hint=null;
+ const back=()=>{if(qz.parentNode!==home)home.appendChild(qz);if(hint){hint.remove();hint=null}};
+ v.addEventListener("ended",()=>{if(S.quiz[id])return;
+  if(small()){const b=tabs&&tabs.querySelector('[data-t="q"]');if(b){b.click();b.scrollIntoView({behavior:"smooth",block:"start"})}return}
+  hint=document.createElement("div");hint.className="qh";hint.textContent=X("Quick check before you move on","سؤال سريع قبل أن تتابع");
+  up.insertBefore(qz,up.querySelector(".r"));up.insertBefore(hint,qz)});
+ v.addEventListener("play",back);up.querySelector(".s")&&up.querySelector(".s").addEventListener("click",back);
+}
+new MutationObserver(hook).observe(document.getElementById("app"),{childList:true,subtree:true});hook();
+})();</script>
+</body>
 </html>
