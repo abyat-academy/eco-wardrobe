@@ -219,7 +219,7 @@ const CORE=D.M.filter(m=>m.tk==="core").map(m=>m.id),END=["rnd","wrap"],LK=["h",
 const COL={h:"#1BA39C",c:"#1FA55A",s:"#1F4FA8"};
 /* setup tools (video folder, OneDrive links, video packs, own uploads) only show with ?admin in the address */
 let ADM=false;try{if(/[?&]admin=0\b/.test(location.search))localStorage.removeItem("wa-admin");else if(/[?&]admin\b/.test(location.search))localStorage.setItem("wa-admin","1");ADM=localStorage.getItem("wa-admin")==="1"}catch(e){}
-const KEY="wa1";let S={name:"",done:{},quiz:{},notes:{},pos:{},exam:{best:0,pass:false,date:""}};
+const GP=k=>(typeof lang!=="undefined"&&lang==="ar")?"p/ar/"+k+".jpg":MEDIA.P[k];const KEY="wa1";let S={name:"",done:{},quiz:{},notes:{},pos:{},exam:{best:0,pass:false,date:""}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const laneDone=k=>D.LANES[k].ids.every(i=>S.done[i]);
@@ -343,8 +343,8 @@ function vModR(id,fv){
  $("#fsB").onclick=()=>setFs(!mg.classList.contains("fs"));$("#fsG").onclick=()=>{const h=mg.classList.toggle("nog");localStorage.setItem("wa-fsg",h?"0":"1");fsL()};
  document.onfullscreenchange=()=>{const fe=document.fullscreenElement;if(fe&&fe.id==="vid"){document.exitFullscreen().then(()=>setFs(true)).catch(()=>{});return}if(!fe&&mg.isConnected&&mg.classList.contains("fs"))setFs(false)};
  document.onkeydown=e=>{if(e.key==="Escape"&&mg.isConnected&&mg.classList.contains("fs")&&!document.fullscreenElement)setFs(false)};fsL();
- const showG=k=>{gp=k;$("#gi").src=MEDIA.P[m0.g[k]];$("#gi").alt=tr("gpage")+" "+m0.g[k];$$(".tab").forEach((t,j)=>t.classList.toggle("on",j===k))};showG(0);
- $("#gs").onclick=()=>lb(MEDIA.P[m0.g[gp]],tr("gpage")+" "+m0.g[gp]);$$(".tab").forEach(t=>t.onclick=()=>{gman=Date.now()+15000;showG(+t.dataset.k)});
+ const showG=k=>{gp=k;$("#gi").src=GP(m0.g[k]);$("#gi").alt=tr("gpage")+" "+m0.g[k];$$(".tab").forEach((t,j)=>t.classList.toggle("on",j===k))};showG(0);
+ $("#gs").onclick=()=>lb(GP(m0.g[gp]),tr("gpage")+" "+m0.g[gp]);$$(".tab").forEach(t=>t.onclick=()=>{gman=Date.now()+15000;showG(+t.dataset.k)});
  const cb=()=>{$("#cb").textContent=S.done[id]?tr("completed"):tr("complete");$("#cb").className="btn "+(S.done[id]?"ghost":"alt")};cb();
  $("#cb").onclick=()=>{if(S.done[id]){delete S.done[id]}else{S.done[id]=1;toast(tr("modDone")+(lane&&laneDone(lane)?" · "+tr("branchDone").replace("{n}",LN(lane).n):""))}save();cb();hdr()};
  $("#nt").oninput=e=>{S.notes[id]=e.target.value;save()};
@@ -456,8 +456,8 @@ function vProfile(){
 /* guide pages */
 function vGuide(){
  const T=GT[lang];
- $("#app").innerHTML=`<h1>${tr("guideH")}</h1><p class="sub">${tr("guideSub")}</p><div class="grid3">${T.map((t,i)=>`<button class="th" data-p="${i+1}"><img loading="lazy" src="${MEDIA.P[i+1]}" alt="${esc(t)}"><span>${i+1}. ${esc(t)}</span></button>`).join("")}</div>`;
- $$(".th").forEach(b=>b.onclick=()=>lb(MEDIA.P[b.dataset.p],tr("gpage")+" "+b.dataset.p));
+ $("#app").innerHTML=`<h1>${tr("guideH")}</h1><p class="sub">${tr("guideSub")}</p><div class="grid3">${T.map((t,i)=>`<button class="th" data-p="${i+1}"><img loading="lazy" src="${GP(i+1)}" alt="${esc(t)}"><span>${i+1}. ${esc(t)}</span></button>`).join("")}</div>`;
+ $$(".th").forEach(b=>b.onclick=()=>lb(GP(b.dataset.p),tr("gpage")+" "+b.dataset.p));
 }
 /* start */
 $("#lang").onchange=()=>{lang=$("#lang").value;try{localStorage.setItem("wa-lang",lang)}catch(e){}apply()};
