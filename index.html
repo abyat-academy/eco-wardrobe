@@ -182,6 +182,27 @@ main:has(.mg){max-width:none;padding:10px 20px 0}
 .lp4 .upnext #qz .opt{margin:5px 0;padding:6px 10px}
 .lp4 .upnext .qh{font-size:13px;opacity:.85}
 </style>
+<style id="cvbar">
+/* video controls under the picture, so burned-in captions stay visible */
+.stage.cv{aspect-ratio:auto!important;height:auto!important;display:flex;flex-direction:column;background:#000}
+.stage.cv video{aspect-ratio:16/9;height:auto!important;width:100%;flex:none;cursor:pointer}
+.lp4 .stage.cv{max-height:none!important}.lp4 .stage.cv video{max-height:calc(100vh - 290px)}
+.lp4.gf .stage.cv video{max-height:calc(100vh - 375px)}
+.mg.fs .stage.cv{height:calc(100vh - 190px)!important}.mg.fs .stage.cv video{flex:1;min-height:0;aspect-ratio:auto}
+.stage.cv:fullscreen{border-radius:0}.stage.cv:fullscreen video{flex:1;min-height:0;max-height:none;aspect-ratio:auto}
+.vbar{direction:ltr;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#0b1722;color:#e8f0f6;font:600 13px/1 system-ui,sans-serif;user-select:none}
+.vbar button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 8px;border-radius:7px;min-width:34px;height:32px;display:inline-flex;align-items:center;justify-content:center}
+.vbar button:hover,.vbar button:focus-visible{background:rgba(255,255,255,.12);outline:none}
+.vbar .pp{font-size:16px}.vbar .tm{font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.9;padding:0 4px}
+.vbar .sk{flex:1;position:relative;height:32px;display:flex;align-items:center;cursor:pointer}
+.vbar .sk i{position:absolute;left:0;right:0;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}
+.vbar .sk b{position:absolute;left:0;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+.vbar .sk u{position:absolute;left:0;height:5px;border-radius:3px;background:#1da39a}
+.vbar .sk em{position:absolute;width:13px;height:13px;border-radius:50%;background:#fff;margin-left:-6px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.vbar .sk:hover i,.vbar .sk:hover b,.vbar .sk:hover u{height:7px}
+.vbar .sp{min-width:44px}
+@media (max-width:700px){.vbar{gap:2px;padding:4px 6px;font-size:12px}.vbar .sp{display:none}}
+</style>
 </head>
 <body>
 <header class="bar">
@@ -561,6 +582,32 @@ function hook(){const mg=document.querySelector("#app .mg.lp4");if(!mg||mg.datas
   up.insertBefore(qz,up.querySelector(".r"));up.insertBefore(hint,qz)});
  v.addEventListener("play",back);up.querySelector(".s")&&up.querySelector(".s").addEventListener("click",back);
 }
+new MutationObserver(hook).observe(document.getElementById("app"),{childList:true,subtree:true});hook();
+})();</script>
+<script>/* video controls under the picture */(function(){
+const fmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+const X=(en,ar)=>lang==="ar"?ar:en,SP=[1,1.25,1.5,2];
+function hook(){const st=document.querySelector("#app .stage"),v=st&&st.querySelector("video");if(!v||v.dataset.cv)return;v.dataset.cv=1;
+ v.removeAttribute("controls");st.classList.add("cv");
+ const bar=document.createElement("div");bar.className="vbar";
+ bar.innerHTML=`<button class="pp"></button><span class="tm">0:00 / 0:00</span><div class="sk" role="slider" tabindex="0"><i></i><b></b><u></u><em></em></div><button class="sp" title="${X("Speed","السرعة")}">1×</button><button class="mu"></button><button class="fu" title="${X("Full screen","ملء الشاشة")}">⛶</button>`;
+ v.after(bar);
+ const pp=bar.querySelector(".pp"),tm=bar.querySelector(".tm"),sk=bar.querySelector(".sk"),u=sk.querySelector("u"),bf=sk.querySelector("b"),em=sk.querySelector("em"),sp=bar.querySelector(".sp"),mu=bar.querySelector(".mu"),fu=bar.querySelector(".fu");
+ const tog=()=>v.paused?v.play().catch(()=>{}):v.pause();
+ const paint=()=>{const d=v.duration||0,p=d?v.currentTime/d*100:0;u.style.width=p+"%";em.style.left=p+"%";tm.textContent=fmt(v.currentTime)+" / "+fmt(d);
+  pp.textContent=v.paused?"▶":"❚❚";pp.title=v.paused?X("Play","تشغيل"):X("Pause","إيقاف مؤقت");mu.textContent=v.muted||!v.volume?"🔇":"🔊";
+  try{if(v.buffered.length&&d)bf.style.width=v.buffered.end(v.buffered.length-1)/d*100+"%"}catch(e){}};
+ ["timeupdate","play","pause","loadedmetadata","durationchange","volumechange","progress","seeked"].forEach(e=>v.addEventListener(e,paint));paint();
+ pp.onclick=tog;v.addEventListener("click",tog);v.addEventListener("dblclick",()=>fu.click());
+ mu.onclick=()=>{v.muted=!v.muted};
+ sp.onclick=()=>{const i=(SP.indexOf(v.playbackRate)+1)%SP.length;v.playbackRate=SP[i];sp.textContent=SP[i]+"×"};
+ fu.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(st.requestFullscreen)st.requestFullscreen().catch(()=>{});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
+ const at=e=>{const r=sk.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))};
+ let drag=false;sk.onpointerdown=e=>{if(!v.duration)return;drag=true;sk.setPointerCapture(e.pointerId);v.currentTime=at(e)*v.duration};
+ sk.onpointermove=e=>{if(drag&&v.duration)v.currentTime=at(e)*v.duration};sk.onpointerup=()=>{drag=false};
+ sk.onkeydown=e=>{if(e.key==="ArrowRight"){v.currentTime+=5;e.preventDefault()}if(e.key==="ArrowLeft"){v.currentTime-=5;e.preventDefault()}};
+}
+document.addEventListener("keydown",e=>{const v=document.querySelector("#app .stage.cv video");if(!v||e.target.closest("input,textarea,select,button,[contenteditable]"))return;if(e.key===" "||e.key==="k"){e.preventDefault();v.paused?v.play().catch(()=>{}):v.pause()}});
 new MutationObserver(hook).observe(document.getElementById("app"),{childList:true,subtree:true});hook();
 })();</script>
 </body>
