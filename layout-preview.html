@@ -140,13 +140,26 @@ main:has(.mg){max-width:none;padding:10px 20px 0}
 .lp4 .steps li.dn{color:var(--ink)}.lp4 .steps li.dn:before{content:"✓";background:var(--teal);border-color:var(--teal);color:#fff}
 .lp4 .steps li small{order:9;margin-inline-start:auto;white-space:nowrap;font-size:11px}
 .lp4 .steps li.on{outline:0;background:var(--amberbg);color:var(--ink);font-weight:600}.lp4 .steps li.on:before{border-color:var(--amber);background:var(--amber);color:#1f2d3d}
-.lp4 .gmini{display:flex;gap:10px;align-items:center;padding:10px;cursor:pointer}
-.lp4 .gmini img{width:112px;border-radius:6px;border:1px solid var(--line);flex:none}
+.lp4 .gmini{display:flex;cursor:pointer}
+.lp4 .gmini img{border:1px solid var(--line)}
 .lp4 .gmini span{font-size:12.5px;color:var(--mute);line-height:1.4}.lp4 .gmini b{display:block;color:var(--ink);font-size:13.5px}
 .lp4 .pitch{border-radius:14px;padding:14px 16px;background:var(--amberbg);border:1px solid var(--amber);position:relative}
 .lp4 .pitch .h{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--amber)}
 .lp4 .pitch p{margin:8px 0 0;font-size:15px;line-height:1.55;font-weight:500}
 .lp4 .pitch button{background:none;border:1px solid var(--amber);border-radius:7px;color:var(--amber);font:inherit;font-size:11.5px;padding:2px 8px;cursor:pointer;text-transform:none;letter-spacing:0}
+.lp4 .gmini{flex-direction:column;align-items:stretch;padding:10px;gap:8px}
+.lp4 .gmini img{width:100%;border-radius:8px}
+.lp4 .gmini span{display:flex;justify-content:space-between;align-items:center}
+.lp4 .vmode{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.lp4 .vmode button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer}
+.lp4 .vmode button.on{background:var(--teal);color:#fff}
+.mg.lp4.gf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lp4.gf .coach{display:none}
+.lp4 .gfcol{display:none}
+.lp4.gf .gfcol{display:flex;flex-direction:column;gap:12px;position:sticky;top:68px;max-height:calc(100vh - 78px);overflow:auto}
+.lp4.gf .gfcol .gp{margin:0;position:static!important;max-height:none}.lp4.gf .gfcol>*{flex:none}
+.lp4.gf .stage{max-height:calc(100vh - 330px)}
+.lp4.gf .lptabs button[data-t=g]{display:none}
 #lpTag{position:fixed;bottom:12px;left:12px;z-index:9999;background:#f5a524;color:#0f2944;font:700 12px system-ui;padding:5px 10px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 @media (max-width:1100px){.mg.lp4{grid-template-columns:1fr}.lp4 .coach{position:static;max-height:none}.lp4 .stage{max-height:none}.lp4 .chap button span{display:none}}
 </style>
@@ -443,7 +456,7 @@ function build(){const mg=document.querySelector("#app .mg");if(!mg||mg.classLis
  [...app.children].forEach(e=>{if(e!==mg&&e.matches(".crumb,h1"))hl.appendChild(e)});const sub=app.querySelector(":scope>.sub");
  const cues=[...stack.querySelectorAll(".steps li")].map(li=>li.dataset.t!=null?+li.dataset.t:null),hasC=cues.length&&cues.every(c=>c!=null);
  hl.insertAdjacentHTML("beforeend",`<div class="chipm"><span>${sub?sub.textContent:""}</span><span>${m.a.length} ${X("steps","خطوات")}</span><span>${X("Guide p.","الدليل ص ")}${m0.g.join(", ")}</span></div>`);if(sub)sub.remove();
- head.appendChild(hl);main.appendChild(head);
+ head.appendChild(hl);const vm=document.createElement("div");vm.className="vmode";vm.innerHTML=`<button data-m="v">🎬 ${X("Video focus","تركيز على الفيديو")}</button><button data-m="g">📖 ${X("Guide focus","تركيز على الدليل")}</button>`;head.appendChild(vm);main.appendChild(head);
  // rail
  const rail=document.createElement("div");rail.className="rail";
  rail.innerHTML=`<span class="rl">${pathN} · ${idx+1}/${seq.length}</span><div class="seg">${seq.map(x=>{const mm=ml(MID[x]);return`<a href="#m/${x}" class="${x===id?"c":S.done[x]?"d":""}" title="${mm.step}: ${mm.t}" data-l="${mm.step}"></a>`}).join("")}</div><span class="pct">${Math.round(nd/seq.length*100)}%</span>`;
@@ -478,10 +491,14 @@ function build(){const mg=document.querySelector("#app .mg");if(!mg||mg.classLis
  if(hasC&&v)coach.appendChild(now);
  const sc=stack.querySelector(".stepsc");coach.appendChild(sc);
  const gimg=gp.querySelector("#gi"),gm=document.createElement("div");gm.className="card gmini";
- gm.innerHTML=`<img alt=""><span><b>${X("Guide page","صفحة الدليل")} <em class="gn"></em></b>${X("Follows the video. Click to enlarge.","تتبع الفيديو. انقر للتكبير.")}</span>`;gm.onclick=()=>gp.querySelector("#gs").click();coach.appendChild(gm);
+ gm.innerHTML=`<span><b>${X("Guide page","صفحة الدليل")} <em class="gn"></em></b><small>⤢ ${X("Click to enlarge","انقر للتكبير")}</small></span><img alt="">`;gm.onclick=()=>gp.querySelector("#gs").click();coach.appendChild(gm);
  const say=stack.querySelector(".say");if(say&&m.q){const c=document.createElement("div");c.className="pitch";
   c.innerHTML=`<div class="h"><span>💬 ${X("Say it to the customer","قُلها للعميل")}</span><button>⧉ ${X("Copy","نسخ")}</button></div><p>“${m.q}”</p>`;c.querySelector("button").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(m.q);e.target.textContent="✓ "+X("Copied","تم النسخ")};coach.appendChild(c);say.remove()}
- stack.remove();mg.append(main,coach);
+ const gfc=document.createElement("div");gfc.className="gfcol";
+ stack.remove();mg.append(main,coach,gfc);
+ const setM=mode=>{const g=mode==="g";mg.classList.toggle("gf",g);localStorage.setItem("wa-lpm",mode);vm.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+  if(g){gfc.appendChild(gp);const p=coach.querySelector(".pitch");if(p)gfc.appendChild(p.cloneNode(true))}else{pg.appendChild(gp);gfc.querySelectorAll(".pitch").forEach(x=>x.remove())}};
+ vm.onclick=e=>{const b=e.target.closest("button");if(b)setM(b.dataset.m)};setM(localStorage.getItem("wa-lpm")||"v");
  document.onfullscreenchange=null;
  // live state
  let k=-1;const lis=[...sc.querySelectorAll(".steps li")],cb=[...chap.children];
