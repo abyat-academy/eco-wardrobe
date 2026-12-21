@@ -76,22 +76,52 @@ textarea,input[type=text]{width:100%;font:inherit;padding:8px 10px;border-radius
 [dir=rtl] .tr th,[dir=rtl] .tr td{text-align:right}[dir=rtl] .th{text-align:right}
 .certw{max-width:1000px;margin:0 auto}.certbar{gap:8px;flex-wrap:wrap}.certbar input{flex:1;min-width:200px}#certImg{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 4px 24px rgba(15,42,67,.15)}.btn.off{opacity:.5;cursor:not-allowed}@media print{@page{size:A4 landscape;margin:0}body *{visibility:hidden}#certImg,#certImg *{visibility:visible}#certImg{position:fixed;inset:0;width:100%;height:auto;box-shadow:none;border-radius:0}}.fsbar{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}[dir=rtl] .fsbar{justify-content:flex-start}.fsbar .btn{padding:6px 12px;font-size:13px}.mg.fs{position:fixed;inset:0;z-index:999;background:var(--bg);padding:12px;margin:0;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;overflow:auto;align-items:start}.mg.fs .stack>*:not(.stage):not(.stepsc):not(.fsbar){display:none}.mg.fs .stage{aspect-ratio:auto;height:calc(100vh - 190px);min-height:240px}.mg.fs .stage video{object-fit:contain}.mg.fs .gp{position:static;max-height:calc(100vh - 24px);overflow:auto;margin:0}.mg.fs .stepsc{padding:8px 14px}.mg.fs .stepsc h4{display:none}.mg.fs .fsbar{margin:0}.mg.fs.nog{grid-template-columns:1fr}.mg.fs.nog .gp{display:none}@media (max-width:980px){.mg.fs{grid-template-columns:1fr}}</style>
 <style id="lp">
-main:has(.mg){max-width:none;padding:10px 22px 18px}
-main:has(.mg) .crumb{margin:0 0 2px;font-size:12.5px}
-main:has(.mg) h1{font-size:24px;margin:0 0 2px}
-main:has(.mg) h1+.sub{margin:0 0 10px;font-size:13px}
-.mg{grid-template-columns:minmax(0,2.5fr) minmax(320px,1fr);gap:16px}
-.mg:not(.fs) .stage{max-height:calc(100vh - 175px);margin:0 auto;width:100%}
-.mg:not(.fs) .stage video{object-fit:contain}
-.mg:not(.fs) .gp{position:sticky;top:70px;max-height:calc(100vh - 82px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px}
-.mg:not(.fs) .gp .stepsc{margin:0;padding:10px 6px 4px;box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0}
-.mg:not(.fs) .gp .stepsc h4{font-size:14px;margin:0 0 6px}
-.mg:not(.fs) .gp .steps li{font-size:13.5px}
-.mg:not(.fs) .gp>p.sub{margin:0!important}
-.mg:not(.fs) .fsbar{margin-top:6px}
+main:has(.mg){max-width:none;padding:12px 18px 0}
+.mg.lp3{grid-template-columns:250px minmax(0,1fr) 330px;gap:16px;align-items:start}
+.mg.lp3.lpc{grid-template-columns:58px minmax(0,1fr) 330px}
+.lp3 .lpcol{min-width:0}
+.lp3 .lpmain{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lp3 .lpmain .crumb{margin:0;font-size:12.5px}.lp3 .lpmain h1{font-size:24px;margin:0}.lp3 .lpmain h1+.sub{margin:0;font-size:13px}
+.lp3 .stage{max-height:calc(100vh - 215px);width:100%}.lp3 .stage video{object-fit:contain}
+.lp3 .fsbar #fsB,.lp3 .fsbar #fsG{display:none}.lp3 .fsbar:not(:has(#rsm)){display:none}
+.lp3 .lpside{position:sticky;top:70px;max-height:calc(100vh - 82px);overflow:auto;display:flex;flex-direction:column;gap:12px}
+.lp3 .lpside .stepsc{margin:0}
+.lp3 .steps{list-style:none;padding:0!important;margin:0;counter-reset:st;display:flex;flex-direction:column;gap:8px}
+.lp3 .steps li{counter-increment:st;display:flex;align-items:center;gap:10px;margin:0!important;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;line-height:1.35}
+.lp3 .steps li:before{content:counter(st) ".";font-weight:700;color:var(--mute)}
+.lp3 .steps li small{order:9;margin-inline-start:auto;white-space:nowrap;border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-weight:700}
+.lp3 .steps li.on{outline:0;border:2px solid var(--amber);background:var(--amberbg)}
+.lp3 .steps li.on small{color:var(--amber);border-color:var(--amber)}
+.lp3 .lpsay{background:var(--amberbg);border:1px solid var(--amber);border-radius:12px;padding:12px 14px}
+.lp3 .lpsay .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.lp3 .lpsay .h b{color:var(--amber)}
+.lp3 .lpsay p{margin:0;line-height:1.55}.lp3 .lpsay button{background:none;border:0;color:var(--amber);font:inherit;font-size:12.5px;cursor:pointer}
+.lp3 .lplane{position:sticky;top:70px;max-height:calc(100vh - 82px);overflow:auto;padding:12px 10px}
+.lp3 .lplane .lh{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}.lp3 .lplane .lh b{font-size:15px}
+.lp3 .lplane .lh button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer;padding:2px 6px}
+.lp3 .lpprog{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:4px}
+.lp3 .lpbar{height:6px;border-radius:3px;background:var(--line);margin-bottom:12px;overflow:hidden}.lp3 .lpbar i{display:block;height:100%;background:var(--teal,#1da39a)}
+.lp3 .lpit{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px;text-decoration:none;color:inherit;margin-bottom:4px;border:1px solid transparent}
+.lp3 .lpit:hover{background:rgba(127,127,127,.1)}
+.lp3 .lpit .ic{width:28px;height:28px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid var(--line);color:var(--mute)}
+.lp3 .lpit.done .ic{background:#1da39a;border-color:#1da39a;color:#fff}
+.lp3 .lpit.cur{border-color:#1da39a;background:rgba(29,163,154,.12)}.lp3 .lpit.cur .ic{border-color:#1da39a;color:#1da39a}
+.lp3 .lpit span{display:flex;flex-direction:column;font-size:12.5px;line-height:1.3;min-width:0}.lp3 .lpit span b{font-size:13px}
+.lp3.lpc .lpit span,.lp3.lpc .lpprog,.lp3.lpc .lh b{display:none}.lp3.lpc .lplane{padding:10px 6px}.lp3.lpc .lpit{justify-content:center;padding:6px 0}
+.lp3 .lptabs{display:flex;gap:4px;border-bottom:1px solid var(--line);align-items:flex-end}
+.lp3 .lptabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:inherit;font-weight:700;font-size:14px;padding:8px 14px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.lp3 .lptabs button.on{color:inherit;border-bottom-color:#1da39a}
+.lp3 .lptabs .chip{font-size:11.5px;border:1px solid var(--line);border-radius:7px;padding:1px 7px;font-weight:600}
+.lp3 .lppane{display:none}.lp3 .lppane.on{display:flex;flex-direction:column;gap:12px}
+.lp3 .lppane .gp{position:static!important;max-height:none;margin:0}
+.lp3 .lpnav{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0 12px;background:linear-gradient(transparent,var(--bg) 30%)}
+.lp3 .lpnav .go{background:#1da39a;color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
+.lp3 .lpnav .go.done{opacity:.85}
+.lp3 .lpmain>.row.nopr{display:none}
 #lpTag{position:fixed;bottom:12px;left:12px;z-index:9999;background:#f5a524;color:#0f2944;font:700 12px system-ui;padding:5px 10px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-@media (max-width:980px){.mg{grid-template-columns:1fr}.mg:not(.fs) .gp{position:static;max-height:none}.mg:not(.fs) .stage{max-height:none}}
-</style></head>
+@media (max-width:1180px){.mg.lp3,.mg.lp3.lpc{grid-template-columns:58px minmax(0,1fr)}.lp3 .lpside{grid-column:2;position:static;max-height:none}.lp3 .lpit span,.lp3 .lpprog,.lp3 .lh b{display:none}}
+@media (max-width:760px){.mg.lp3,.mg.lp3.lpc{grid-template-columns:1fr}.lp3 .lplane{display:none}.lp3 .lpside{grid-column:1}}
+</style>
+</head>
 <body>
 <header class="bar">
 <a class="brand" href="#path">🎓 <span><small data-tr="brand1">Design Portal</small><span data-tr="brand2">Wardrobe Academy</span></span></a>
@@ -370,5 +400,47 @@ apply();
 
 </script>
 <div id="lpTag">Layout preview · the live course is unchanged</div>
-<script>(function(){const mv=()=>{const g=document.querySelector(".mg .gp"),st=document.querySelector(".mg .stack>.stepsc");if(g&&st&&window.innerWidth>980)g.appendChild(st)};new MutationObserver(mv).observe(document.getElementById("app"),{childList:true});mv()})();</script></body>
+<script>(function(){
+const A=()=>lang==="ar",X=(en,ar)=>A()?ar:en;
+function build(){const mg=document.querySelector("#app .mg");if(!mg||mg.classList.contains("lp3"))return;
+ const id=(location.hash.match(/^#m\/(\w+)/)||[])[1];if(!id||!MID[id])return;
+ const m0=MID[id],lane=LK.includes(m0.tk)?m0.tk:null,seq=lane?D.LANES[lane].ids:(m0.tk==="core"?CORE:END);
+ const stack=mg.querySelector(".stack"),gp=mg.querySelector(".gp"),app=document.getElementById("app");
+ mg.classList.add("lp3");if(localStorage.getItem("wa-lpc")==="1")mg.classList.add("lpc");
+ // lane list
+ const nd=seq.filter(x=>S.done[x]).length,ttl=lane?X("Path: ","مسار ")+LN(lane).n:(m0.tk==="core"?X("Core lessons","الدروس الأساسية"):X("Finish","الختام"));
+ const ln=document.createElement("aside");ln.className="lplane card lpcol";
+ ln.innerHTML=`<div class="lh"><b>${ttl}</b><button title="${X("Collapse","طي")}" id="lpCol">${A()?"›":"‹"}</button></div>
+ <div class="lpprog"><span>${X("Step","الخطوة")} ${seq.indexOf(id)+1} ${X("of","من")} ${seq.length}</span><span>${Math.round(nd/seq.length*100)}%</span></div><div class="lpbar"><i style="width:${nd/seq.length*100}%"></i></div>`+
+ seq.map((x,k)=>{const mm=ml(MID[x]),d=S.done[x],c=x===id;return`<a class="lpit${d?" done":""}${c?" cur":""}" href="#m/${x}" title="${mm.step}: ${mm.t}"><i class="ic">${d?"✓":c?"▶":k+1}</i><span><b>${mm.step}</b>${mm.t}</span></a>`}).join("");
+ // main column
+ const main=document.createElement("div");main.className="lpmain lpcol";
+ [...app.children].filter(e=>e!==mg&&!e.classList.contains("draft")||e.matches(".crumb,h1,.sub")).forEach(e=>{if(e!==mg)main.appendChild(e)});
+ const stage=stack.querySelector(".stage"),fsb=stack.querySelector(".fsbar");main.append(stage,fsb);
+ const tabs=document.createElement("div");tabs.className="lptabs";
+ const pages=MID[id].g;
+ tabs.innerHTML=`<button data-t="g" class="on">${X("Guide page","صفحة الدليل")} <span class="chip">${pages.length>1?pages.join(", "):pages[0]} ${X("of","من")} 35</span></button><button data-t="q">${X("Quick quiz","اختبار سريع")}</button><button data-t="n">${X("Notes","ملاحظات")}</button>`;
+ const pg=document.createElement("div");pg.className="lppane on";pg.dataset.t="g";pg.appendChild(gp);
+ const pq=document.createElement("div");pq.className="lppane";pq.dataset.t="q";const qz=stack.querySelector("#qz");if(qz)pq.appendChild(qz);
+ const pn=document.createElement("div");pn.className="lppane";pn.dataset.t="n";stack.querySelectorAll(".card.nopr").forEach(c=>{if(c.id!=="qz")pn.appendChild(c)});
+ main.append(tabs,pg,pq,pn);
+ tabs.onclick=e=>{const b=e.target.closest("button");if(!b)return;tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));[pg,pq,pn].forEach(p=>p.classList.toggle("on",p.dataset.t===b.dataset.t))};
+ // bottom nav from existing row
+ const row=stack.querySelector(".row.nopr"),back=row.querySelector("a.btn.ghost"),nx=row.querySelectorAll("a.btn")[1],cbb=row.querySelector("#cb");
+ const nav=document.createElement("div");nav.className="lpnav";
+ nav.innerHTML=`<a class="btn ghost" href="${back.getAttribute("href")}">${A()?"→ ":"← "}${X("Previous","السابق")}</a><button class="go">✓ ${X("Watched · next step","تمت المشاهدة · الانتقال للخطوة التالية")}</button>`;
+ nav.querySelector(".go").onclick=()=>{if(!S.done[id])cbb.click();location.hash=nx.getAttribute("href")};
+ main.appendChild(row);main.appendChild(nav);
+ // side column
+ const side=document.createElement("div");side.className="lpside lpcol";
+ const sc=stack.querySelector(".stepsc");side.appendChild(sc);
+ const say=stack.querySelector(".say");if(say){const q=ml(m0).q;const c=document.createElement("div");c.className="lpsay";
+  c.innerHTML=`<div class="h"><b>💡 ${tr("say")}</b><button>⧉ ${X("Copy","نسخ")}</button></div><p>“${q}”</p>`;c.querySelector("button").onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(q);e.target.textContent="✓ "+X("Copied","تم النسخ")};side.appendChild(c);say.remove()}
+ stack.remove();mg.append(ln,main,side);
+ ln.querySelector("#lpCol").onclick=()=>{const c=mg.classList.toggle("lpc");localStorage.setItem("wa-lpc",c?"1":"0")};
+ document.onfullscreenchange=null;
+}
+new MutationObserver(build).observe(document.getElementById("app"),{childList:true});build();
+})();</script>
+</body>
 </html>
