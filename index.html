@@ -203,12 +203,38 @@ main:has(.mg){max-width:none;padding:10px 20px 0}
 .vbar .sp{min-width:44px}
 @media (max-width:700px){.vbar{gap:2px;padding:4px 6px;font-size:12px}.vbar .sp{display:none}}
 </style>
+<style id="tourcss">
+/* first-visit guided tour */
+.tourb{font-weight:800;color:var(--teal)}
+#tour{position:fixed;inset:0;z-index:1000;pointer-events:none}#tour .bk,#tour .tc{pointer-events:auto}
+#tour .bk{position:fixed;background:transparent}
+#tour .ring{all:unset;position:fixed;box-sizing:border-box;border-radius:14px;border:3px solid var(--amber);box-shadow:0 0 0 200vmax rgba(5,15,25,.66);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
+#tour .ring:before{content:none}
+#tour.do .ring{animation:tourp 1.4s ease-in-out infinite}
+@keyframes tourp{50%{border-color:#fff}}
+#tour.mid .ring{display:none}#tour.mid{background:rgba(5,15,25,.66)}
+#tour .tc{position:fixed;width:min(350px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--card);color:var(--ink);border-radius:16px;padding:16px 18px;box-shadow:0 16px 50px rgba(0,0,0,.45);outline:none;transition:top .25s,left .25s}
+#tour.mid .tc{width:min(430px,calc(100vw - 24px));padding:24px;text-align:center}
+#tour .tn{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:8px}
+#tour .tn i{flex:1;height:5px;border-radius:5px;background:var(--line);overflow:hidden}#tour .tn u{display:block;height:100%;background:var(--teal)}
+#tour .tx{background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;padding:4px;text-decoration:underline}
+#tour h3{font-size:18px;margin:0 0 6px}#tour.mid h3{font-size:22px}
+#tour p{margin:0 0 10px;line-height:1.5}#tour ul{margin:0 0 10px;padding-inline-start:18px}#tour li{margin:4px 0}
+#tour .try{background:var(--amberbg);border-radius:10px;padding:8px 12px;font-weight:700}
+#tour .try.ok{background:var(--on);color:var(--teal)}
+#tour .tr2{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}#tour.mid .tr2{flex-direction:column}
+#tour.mid .tr2 .btn{width:100%;padding:11px 16px}
+#tour .tl{display:flex;gap:8px;justify-content:center;margin:0 0 14px}#tour .tl button{flex:1;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:9px;font:inherit;font-weight:700;cursor:pointer}#tour .tl button.on{border-color:var(--teal);background:var(--on);color:var(--teal)}
+#tour button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#tour *{transition:none!important;animation:none!important}}
+@media (max-width:700px){.bar .nav{flex:1 1 calc(100% - 60px);min-width:0}.bar .tourb{order:4;padding:4px 12px}}
+</style>
 </head>
 <body>
 <header class="bar">
 <a class="brand" href="#path">🎓 <span><small data-tr="brand1">Design Portal</small><span data-tr="brand2">Wardrobe Academy</span></span></a>
 <nav class="nav" id="nav"><a href="#path" data-r="path" data-tr="nPath"></a><a href="#exam" data-r="exam" data-tr="nExam"></a><a href="#guide" data-r="guide" data-tr="nGuide"></a><a href="#profile" data-r="profile" data-tr="nProf"></a><a href="#cert" data-r="cert" data-tr="nCert"></a></nav>
-<button class="thm" id="thm" type="button" aria-label="Light / dark mode"></button><label class="lg" title="Language / اللغة">🌐 <select id="lang" aria-label="Language"><option value="en">English</option><option value="ar">العربية</option></select></label>
+<button class="thm" id="thm" type="button" aria-label="Light / dark mode"></button><button class="thm tourb" id="tourB" type="button"></button><label class="lg" title="Language / اللغة">🌐 <select id="lang" aria-label="Language"><option value="en">English</option><option value="ar">العربية</option></select></label>
 <div class="xp"><span id="xpT"></span><div class="ring" id="ring"><span id="ringT">0%</span></div></div>
 </header>
 <main id="app"></main>
@@ -610,5 +636,126 @@ function hook(){const st=document.querySelector("#app .stage"),v=st&&st.querySel
 document.addEventListener("keydown",e=>{const v=document.querySelector("#app .stage.cv video");if(!v||e.target.closest("input,textarea,select,button,[contenteditable]"))return;if(e.key===" "||e.key==="k"){e.preventDefault();v.paused?v.play().catch(()=>{}):v.pause()}});
 new MutationObserver(hook).observe(document.getElementById("app"),{childList:true,subtree:true});hook();
 })();</script>
+<script>/* first-visit guided tour: starts once for new learners, replay with the ? button */(function(){
+const X=(en,ar)=>lang==="ar"?ar:en,KEYT="wa-tour",q=s=>document.querySelector(s),btn=document.getElementById("tourB");
+const seen=()=>{try{return localStorage.getItem(KEYT)}catch(e){return "1"}},mark=()=>{try{localStorage.setItem(KEYT,"1")}catch(e){}};
+const vis=e=>e&&e.getClientRects().length>0,vid=()=>q("#app .stage video"),onMod=()=>location.hash.startsWith("#m/"),onPath=()=>(location.hash.slice(1)||"path")==="path";
+/* pause; if the video already ended, close its "Up next" screen so the quiz goes back to its own place */
+const rest=()=>{const v=vid(),u=q("#app .upnext.on .s");u&&u.click();v&&v.pause()};
+/* pg: page the stop is on; el: elements to light up; go: what the learner tries (returns true when the event counts) */
+const ST=[
+ {pg:"path",el:()=>[q("#app .trunk")],
+  h:()=>X("Everyone starts here","الجميع يبدأ من هنا"),
+  b:()=>`<p>${X("These five short lessons are the Common core. Do them in order, from left to right. Each lesson you finish gets a ✓.","هذه الدروس الخمسة القصيرة هي الأساس المشترك. أكملها بالترتيب من اليمين إلى اليسار، وستظهر علامة ✓ على كل درس تُكمله.")}</p>${(c=>c&&c.scrollWidth>c.clientWidth+4)(q("#app .trunk .chain"))?`<p>${X("Swipe sideways to see them all.","اسحب جانبيًا لرؤيتها كلها.")}</p>`:""}`},
+ {pg:"path",el:()=>[q("#app .fork"),q("#app .lane")],
+  h:()=>X("Then choose a wardrobe type","ثم اختر نوع الخزانة"),
+  b:()=>`<p>${X("Hinged, Corner and Sliding each have their own lessons, one below the other. One type is enough for your certificate, or you can learn all three.","لكل نوع دروسه الخاصة أدناه: المفصلية، ثم الزاوية، ثم المنزلقة. يكفيك نوع واحد للحصول على الشهادة، ويمكنك تعلّم الأنواع الثلاثة.")}</p>`},
+ {pg:"path",el:()=>[q("#nav")],
+  h:()=>X("The menu","القائمة"),
+  b:()=>`<ul><li>${X("<b>Final quiz</b> opens after the Common core.","<b>الاختبار النهائي</b>: يُفتح بعد إكمال الأساس المشترك.")}</li><li>${X("<b>Guide pages</b> shows the full sales guide.","<b>صفحات الدليل</b>: دليل المبيعات كاملًا.")}</li><li>${X("<b>My progress</b> shows what you have finished.","<b>تقدّمي</b>: ما أكملته حتى الآن.")}</li><li>${X("<b>Certificate</b> shows what is left to earn it.","<b>الشهادة</b>: ما تبقّى لك للحصول عليها.")}</li></ul>`},
+ {pg:"path",el:()=>[q("#app .next")],need:()=>!!nextUp().id,ev:"hashchange",go:()=>onMod(),adv:1,
+  h:()=>X("Not sure what to do next?","لا تعرف ما الخطوة التالية؟"),
+  b:()=>`<p>${X("This button always opens the right lesson for you.","هذا الزر يفتح لك الدرس المناسب دائمًا.")}</p>`,
+  t:()=>X("Press the orange button now.","اضغط الزر البرتقالي الآن."),
+  next:()=>{location.hash="#m/"+(nextUp().id||"intro")}},
+ {pg:"mod",el:()=>[q("#app .stage")],need:vid,ev:"play",go:()=>true,leave:rest,
+  h:()=>X("Watch the lesson","شاهد الدرس"),
+  b:()=>`<p>${X("A lesson is complete once you have watched 85% of the video. Your progress is saved automatically on this device.","يكتمل الدرس بعد مشاهدة 85% من الفيديو، ويُحفظ تقدّمك تلقائيًا على هذا الجهاز.")}</p>`,
+  t:()=>X("Press ▶ to play the video.","اضغط ▶ لتشغيل الفيديو."),
+  k:()=>X("It's playing. Press Next when you're ready.","الفيديو يعمل الآن. اضغط «التالي» للمتابعة.")},
+ {pg:"mod",el:()=>{const s=q("#app .coach .stepsc"),c=q("#app .chap");return [innerWidth>1100&&vis(s)?s:vis(c)?c:s]},need:()=>vid()&&q("#app .steps .cue"),ev:"click",go:e=>!!e.target.closest("#app .steps .cue,#app .chap button"),leave:rest,
+  h:()=>X("Jump to any step","انتقل إلى أي خطوة"),
+  b:()=>`<p>${X("Want to see one part again? Press its step and the video goes straight there.","هل تريد إعادة جزء معيّن؟ اضغط على خطوته لينتقل الفيديو إليها مباشرة.")}</p>`,
+  t:()=>X("Press any step to try it.","جرّب الآن: اضغط على أي خطوة."),
+  k:()=>X("The video moved to that step.","انتقل الفيديو إلى تلك الخطوة.")},
+ {pg:"mod",pref:"above",el:ok=>[q("#app .lptabs")].concat(ok?[q("#app .lppane.on")]:[]),ev:"click",go:e=>!!e.target.closest('#app .lptabs [data-t="q"]'),leave:()=>{const g=q('#app .lptabs [data-t="g"]');g&&g.click()},
+  h:()=>X("Guide page, quiz and notes","صفحة الدليل والاختبار والملاحظات"),
+  b:()=>`<p>${X("Under every video you have its guide page, a one-question quiz and a place for your own notes.","تحت كل فيديو تجد صفحة الدليل الخاصة به، واختبارًا من سؤال واحد، ومكانًا لملاحظاتك.")}</p>`,
+  t:()=>X("Press “Quick quiz” to open it.","اضغط «اختبار سريع» لفتحه."),
+  k:()=>X("This is the quiz. You can answer it after the video.","هذا هو الاختبار، ويمكنك الإجابة بعد مشاهدة الفيديو.")},
+ {pg:"mod",el:()=>[q("#app .lpnav .go")],
+  h:()=>X("Go to the next lesson","انتقل إلى الدرس التالي"),
+  b:()=>`<p>${X("After the video, press this button. It says “Skip” until you have watched 85%. A skipped lesson does not count as complete.","بعد انتهاء الفيديو اضغط هذا الزر. تظهر عليه كلمة «تخطَّ» إلى أن تشاهد 85% من الفيديو، والدرس الذي تتخطّاه لا يُحسب مكتملًا.")}</p>`}
+];
+let R=null; /* running tour: {i,ok,root,ring,card,bk,raf,side,key,last} */
+function open(){if(R)return;const root=document.createElement("div");root.id="tour";
+ root.innerHTML='<div class="bk"></div><div class="bk"></div><div class="bk"></div><div class="bk"></div><div class="bk"></div><div class="ring"></div><div class="tc" role="dialog" aria-modal="true" aria-labelledby="tourH" tabindex="-1"></div>';
+ document.body.appendChild(root);const v=vid();v&&v.pause();
+ R={i:-1,root,ring:root.querySelector(".ring"),card:root.querySelector(".tc"),bk:[...root.querySelectorAll(".bk")],back:document.activeElement};
+ addEventListener("keydown",keys,true);addEventListener("hashchange",onHash);["play","click"].forEach(e=>document.addEventListener(e,onDo,true));
+ welcome();loop()}
+function close(){if(!R)return;mark();cancelAnimationFrame(R.raf);const s=ST[R.i];if(s&&s.leave)s.leave();R.root.remove();
+ removeEventListener("keydown",keys,true);removeEventListener("hashchange",onHash);["play","click"].forEach(e=>document.removeEventListener(e,onDo,true));
+ R=null;btn.focus({preventScroll:true})}
+function mid(html){R.root.className="mid";R.key="";R.card.innerHTML=html;R.card.focus({preventScroll:true})}
+function welcome(){R.i=-1;
+ mid(`<h3 id="tourH">${X("Welcome to Wardrobe Academy","أهلًا بك في أكاديمية الخزائن")} 👋</h3><p>${X("Short videos teach you the Wardrobe Library, step by step. Take a one-minute tour to see how the site works.","فيديوهات قصيرة تعلّمك استخدام مكتبة الخزائن خطوة بخطوة. خذ جولة من دقيقة واحدة لتتعرّف على طريقة استخدام الموقع.")}</p>
+ <div class="tl"><button data-l="en" lang="en" class="${lang==="en"?"on":""}">English</button><button data-l="ar" lang="ar" class="${lang==="ar"?"on":""}">العربية</button></div>
+ <div class="tr2"><button class="btn" data-a="n">${X("Show me around","ابدأ الجولة")}</button><button class="tx" data-a="x">${X("Skip the tour","تخطَّ الجولة")}</button></div>`)}
+function finish(){R.i=ST.length;const v=vid();if(v){rest();v.currentTime=0}scrollTo(0,0);
+ mid(`<h3 id="tourH">${X("You're ready!","كل شيء جاهز!")} 🎉</h3><p>${X("Start with this video. To take the tour again, press <b>?</b> at the top of the page.","ابدأ بهذا الفيديو. لإعادة الجولة، اضغط <b>؟</b> في أعلى الصفحة.")}</p>
+ <div class="tr2"><button class="btn alt" data-a="p">▶ ${X("Play the video","شغّل الفيديو")}</button><button class="tx" data-a="x">${X("Close","إغلاق")}</button></div>`)}
+/* move to stop i; d is the direction, used to pass over a stop that has nothing to show */
+function go(i,d){const o=ST[R.i];if(o&&o.leave&&i!==R.i)o.leave();
+ if(i<0)return welcome();if(i>=ST.length)return finish();
+ const s=ST[i];R.i=i;R.ok=false;R.side=null;
+ if(s.pg==="path"&&!onPath())location.hash="#path";
+ if(s.pg==="mod"&&!onMod())location.hash="#m/"+(nextUp().id||"intro");
+ const ready=()=>s.pg==="path"?q("#app .trunk"):q("#app .mg.lp4 .lpnav");
+ if(ready())return show(d);
+ mid(`<h3 id="tourH">${X("Opening the lesson…","جارٍ فتح الدرس…")}</h3>`);
+ const t0=Date.now(),w=()=>{if(!R||R.i!==i)return;if(ready())show(d);else if(Date.now()-t0>25000)close();else setTimeout(w,100)};w()}
+const isDo=s=>s.t&&(!s.need||s.need());
+function show(d){const s=ST[R.i],els=s.el(false).filter(vis);if(!els.length||(s.pg==="mod"&&s.need&&!s.need()))return go(R.i+(d||1),d||1);
+ paint();R.key="";fit();R.card.focus({preventScroll:true})}
+function paint(){const s=ST[R.i],n=ST.length,D=isDo(s);R.root.className=D&&!R.ok?"do":"";
+ R.card.innerHTML=`<div class="tn"><span>${X((R.i+1)+" of "+n,(R.i+1)+" من "+n)}</span><i><u style="width:${100*(R.i+1)/n}%"></u></i><button class="tx" data-a="x">${X("Skip the tour","تخطَّ الجولة")}</button></div><h3 id="tourH">${s.h()}</h3>${s.b()}${D?`<p class="try${R.ok?" ok":""}" role="status">${R.ok?"✓ "+s.k():"👆 "+s.t()}</p>`:""}
+ <div class="tr2"><button class="btn ghost" data-a="b">${X("Back","رجوع")}</button><button class="btn${D&&!R.ok?" ghost":""}" data-a="n">${X("Next","التالي")}</button></div>`}
+/* geometry */
+const box=els=>{const r=els.map(e=>e.getBoundingClientRect()),p=6,l=Math.max(4,Math.min(...r.map(a=>a.left))-p),t=Math.min(...r.map(a=>a.top))-p,x=Math.min(document.documentElement.clientWidth-4,Math.max(...r.map(a=>a.right))+p),y=Math.max(...r.map(a=>a.bottom))+p;return{l,t,r:x,b:y}};
+const inBar=els=>els.some(e=>e.closest(".bar"));
+function sides(b,s){const W=document.documentElement.clientWidth,H=innerHeight,w=R.card.offsetWidth,h=R.card.offsetHeight,g=12,cl=(v,m)=>Math.max(g,Math.min(v,m-g)),cx=cl((b.l+b.r-w)/2,W-w),cy=cl((b.t+b.b-h)/2,H-h);
+ const P={below:[cx,b.b+g],above:[cx,b.t-g-h],right:[b.r+g,cy],left:[b.l-g-w,cy]},o=s.pref==="above"?["above","below","right","left"]:["below","above","right","left"];
+ const ok=k=>P[k][0]>=g-1&&P[k][0]+w<=W-g+1&&P[k][1]>=g-1&&P[k][1]+h<=H-g+1;
+ return{P,o,ok,W,H,w,h,g}}
+/* top and bottom edges that the sticky header and the sticky lesson buttons leave free */
+const edges=els=>{const bar=q(".bar"),nav=q("#app .lpnav");return[inBar(els)||getComputedStyle(bar).position!=="sticky"?0:bar.offsetHeight,innerHeight-(vis(nav)&&!els.some(e=>nav.contains(e))?nav.offsetHeight:0)]};
+function fit(){const s=ST[R.i],els=s.el(false).filter(vis);if(inBar(els)){scrollTo(0,0);return}
+ const b=box(els),[T,B]=edges(els),z=sides(b,s),th=b.b-b.t,g=z.g;
+ if(s.pref==="above"){scrollBy(0,b.t-Math.max(T+g,z.h+g*5));return}
+ const side=z.ok("left")||z.ok("right");
+ if(b.t>=T&&b.b<=B+8&&z.o.some(z.ok))return;
+ if(side&&th<=B-T){scrollBy(0,b.b>B?b.b-B:b.t-T-g);return}
+ const room=z.H-T-th-z.h-g*2;scrollBy(0,b.t-(T+(room>0?room/2:room)))} /* too tall: let its top slide under the header, keep its lower part and the card in view */
+function loop(){if(!R)return;R.raf=requestAnimationFrame(loop);const c=R.card,W=document.documentElement.clientWidth,H=innerHeight;
+ if(R.root.classList.contains("mid")){const k="m"+W+H+c.offsetHeight;if(k===R.key)return;R.key=k;c.style.left=(W-c.offsetWidth)/2+"px";c.style.top=Math.max(12,(H-c.offsetHeight)/2)+"px";R.bk.forEach((e,j)=>e.style.cssText=j?"display:none":"inset:0");return}
+ const s=ST[R.i],els=s.el(R.ok).filter(vis);if(!els.length)return;const b=box(els);{const[T,B]=edges(els);b.t=Math.max(b.t,T+2);b.b=Math.min(b.b,Math.max(B-2,b.t+40))}const k=[b.l,b.t,b.r,b.b,W,H,c.offsetHeight].map(Math.round).join();if(k===R.key)return;R.key=k;
+ const z=sides(b,s);let d=R.side&&z.ok(R.side)?R.side:z.o.find(z.ok),p;
+ if(d)p=z.P[d];else{/* no free side: use the end of the screen that hides least */const top=b.t,bot=H-b.b;p=[Math.max(12,(W-z.w)/2),(s.pref==="above"||top>bot)?12:H-z.h-12]}
+ R.side=d;c.style.left=p[0]+"px";c.style.top=p[1]+"px";
+ const t=Math.max(0,b.t),y=Math.min(H,b.b),r=R.ring.style;r.left=b.l+"px";r.top=b.t+"px";r.width=b.r-b.l+"px";r.height=b.b-b.t+"px";
+ const set=(e,l,t,w,h)=>e.style.cssText=`left:${l}px;top:${t}px;width:${Math.max(0,w)}px;height:${Math.max(0,h)}px`;
+ set(R.bk[0],0,0,W,t);set(R.bk[1],0,y,W,H-y);set(R.bk[2],0,t,b.l,y-t);set(R.bk[3],b.r,t,W-b.r,y-t);
+ if(isDo(s))R.bk[4].style.cssText="display:none";else set(R.bk[4],b.l,t,b.r-b.l,y-t)}
+/* events */
+function act(a){if(a==="x")return close();if(a==="b")return go(R.i-1,-1);
+ if(a==="p"){close();const v=vid();v&&v.play().catch(()=>{});return}
+ if(a==="n"){const s=ST[R.i];if(s&&s.next){s.next();if(!onMod())go(R.i+1,1);return}go(R.i+1,1)}}
+function onDo(e){if(!R)return;const b=e.type==="click"&&e.target.closest&&e.target.closest("#tour button");
+ if(b){if(b.dataset.l){const l=q("#lang");l.value=b.dataset.l;l.onchange();label();welcome()}else act(b.dataset.a);return}
+ const s=ST[R.i];if(!s||!s.t||R.ok||s.ev!==e.type||!s.go(e))return;R.ok=true;setTimeout(()=>{if(R&&ST[R.i]===s&&R.ok){paint();if(s.pref!=="above")fit()}},0)}
+function onHash(){if(!R)return;const s=ST[R.i];if(!s){if(R.i>=ST.length)close();return}
+ if(s.adv&&onMod())return go(R.i+1,1);
+ if(s.pg==="mod"&&onPath())return go(ST.findIndex(x=>x.adv),-1);
+ if(s.pg==="path"?!onPath():!onMod())close()}
+function keys(e){if(!R)return;if(e.key==="Escape"&&!document.fullscreenElement){e.preventDefault();e.stopPropagation();return close()}
+ if(e.key!=="Tab")return;const s=ST[R.i],F="a[href],button:not(:disabled),input,select,textarea,[tabindex='0']",own=s&&isDo(s)?s.el(R.ok).filter(vis).flatMap(x=>[...x.querySelectorAll(F)]):[],
+ f=own.concat([...R.card.querySelectorAll(F)]).filter(vis);if(!f.length)return;e.preventDefault();const k=f.indexOf(document.activeElement),n=k<0?(e.shiftKey?f.length-1:own.length%f.length):(k+(e.shiftKey?-1:1)+f.length)%f.length;f[n].focus({preventScroll:true})}
+function label(){btn.textContent=X("?","؟");btn.title=X("How to use this site","طريقة استخدام الموقع");btn.setAttribute("aria-label",btn.title)}
+btn.onclick=open;label();q("#lang").addEventListener("change",label);
+/* new learners only: no progress yet and the tour was never finished or skipped */
+const auto=()=>{if(!R&&!seen()&&onPath()&&doneN()===0)open()};addEventListener("hashchange",()=>setTimeout(auto,0));auto();
+})();
+</script>
 </body>
 </html>
